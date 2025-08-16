@@ -1,0 +1,89 @@
+# ============================================================================
+# 微服务注册中心配置文件
+# 专门用于服务注册相关的所有配置
+# ============================================================================
+
+spring:
+  
+  # Spring Cloud Zookeeper 服务注册配置
+  cloud:
+    zookeeper:
+      connect-string: 10.10.10.1:2181  # Zookeeper服务器地址
+      
+      discovery:
+        enabled: true                     # 启用服务发现
+        prefer-ip-address: true          # 优先使用IP地址注册
+        register: true                   # 启用服务注册
+        
+        # 服务实例配置
+        service-name: ${spring.application.name}
+        root: /services                  # Zookeeper服务注册根路径
+        
+        # 自定义IP和端口配置（支持环境变量覆盖）
+        instance-ip-address: ${CUSTOM_HOST:${DETECTED_HOST_IP:}}   # 自定义IP（优先使用CUSTOM_HOST，然后使用自动检测的IP）
+        instance-port: ${CUSTOM_PORT:${server.port}}              # 自定义端口（使用Spring标准的server.port）
+        
+        # 实例ID配置（使用IP:PORT格式）
+        instance-id: ${CUSTOM_HOST:${DETECTED_HOST_IP:127.0.0.1}}:${CUSTOM_PORT:${server.port}}
+        
+        # 服务元数据
+        metadata:
+          version: ${SERVICE_VERSION:1.0.0}
+          description: "用户管理微服务"
+          deployment: "external-tomcat"
+          zone: ${SERVICE_ZONE:default}
+          framework: "Spring Boot + Spring Cloud"
+          
+      config:
+        enabled: false  # 禁用配置中心功能，仅使用服务发现
+    
+    # Spring Cloud 服务发现配置
+    discovery:
+      enabled: true
+    
+    # Spring Cloud InetUtils 网络配置（用于IP地址自动检测）
+    inetutils:
+      preferred-networks:               # 优先选择的网络段
+        - 192.168                       # 内网段1
+        - 10.0                          # 内网段2  
+        - 172.16                        # 内网段3
+      ignored-interfaces:               # 忽略的网卡接口
+        - docker0                       # Docker网卡
+        - veth.*                        # Docker虚拟网卡
+        - lo                            # 回环网卡
+        - br-.*                         # 网桥
+      use-only-site-local-interfaces: false
+      timeout-seconds: 1
+
+# 微服务端口配置
+# 端口配置已统一使用Spring的server.port配置，
+# 由WebInfConfPropertySourceLocator自动检测并设置
+# 无需额外配置
+
+# ============================================================================
+# 使用说明
+# ============================================================================
+# 
+# 1. 自定义注册IP (当prefer-ip-address=true时):
+#    export CUSTOM_HOST=192.168.1.100
+#    或启动参数: -DCUSTOM_HOST=192.168.1.100
+#    注意：使用instance-ip-address配置项（不是instance-host）
+#
+# 2. 自定义注册端口:
+#    export CUSTOM_PORT=9001
+#    或启动参数: -DCUSTOM_PORT=9001
+#
+# 3. 自定义端口（通过Spring标准配置）:
+#    启动参数: -Dserver.port=8080
+#    或在配置文件中设置 server.port=8080
+#
+# 4. 自定义服务版本:
+#    export SERVICE_VERSION=2.0.0
+#
+# 5. 自定义服务区域:
+#    export SERVICE_ZONE=east
+#
+# 6. 网络配置:
+#    修改 spring.cloud.inetutils 控制IP选择策略
+#
+# ============================================================================

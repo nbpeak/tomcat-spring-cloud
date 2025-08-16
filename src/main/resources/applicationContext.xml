@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd
+           http://www.springframework.org/schema/aop
+           http://www.springframework.org/schema/aop/spring-aop.xsd
+           http://www.springframework.org/schema/tx
+           http://www.springframework.org/schema/tx/spring-tx.xsd">
+
+    <!-- 启用注解支持 -->
+    <context:annotation-config/>
+    
+    <!-- 组件扫描 - 排除已在XML中定义的类 -->
+    <context:component-scan base-package="com.example.xml">
+        <context:exclude-filter type="assignable" expression="com.example.xml.LoggingService"/>
+        <context:exclude-filter type="assignable" expression="com.example.xml.AppConfig"/>
+        <context:exclude-filter type="assignable" expression="com.example.xml.DataSourceConfig"/>
+        <context:exclude-filter type="assignable" expression="com.example.xml.XmlConfigService"/>
+    </context:component-scan>
+    
+    <!-- 配置一个简单的Bean示例 -->
+    <bean id="appConfig" class="com.example.xml.AppConfig">
+        <property name="appName" value="Spring Boot + XML 配置示例"/>
+        <property name="version" value="1.0.0"/>
+        <property name="author" value="XML配置"/>
+    </bean>
+    
+    <!-- 配置数据源示例 (模拟配置) -->
+    <bean id="dataSourceConfig" class="com.example.xml.DataSourceConfig">
+        <property name="driverClassName" value="com.mysql.cj.jdbc.Driver"/>
+        <property name="url" value="jdbc:mysql://localhost:3306/test"/>
+        <property name="username" value="root"/>
+        <property name="password" value="password"/>
+        <property name="maxActive" value="20"/>
+        <property name="maxIdle" value="5"/>
+    </bean>
+    
+    <!-- 配置一个服务Bean，依赖注入其他Bean -->
+    <bean id="xmlConfigService" class="com.example.xml.XmlConfigService">
+        <property name="appConfig" ref="appConfig"/>
+        <property name="dataSourceConfig" ref="dataSourceConfig"/>
+    </bean>
+    
+    <!-- AOP配置示例 -->
+    <aop:config>
+        <aop:aspect id="loggingAspect" ref="loggingService">
+            <aop:pointcut id="serviceLayer" 
+                         expression="execution(* com.example.service.*.*(..))"/>
+            <aop:before pointcut-ref="serviceLayer" method="logBefore"/>
+            <aop:after pointcut-ref="serviceLayer" method="logAfter"/>
+        </aop:aspect>
+    </aop:config>
+    
+    <!-- 日志服务Bean -->
+    <bean id="loggingService" class="com.example.xml.LoggingService"/>
+    
+</beans>

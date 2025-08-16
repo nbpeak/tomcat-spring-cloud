@@ -1,0 +1,63 @@
+# Spring Boot 配置文件
+server:
+  port: 8080
+  servlet:
+    context-path: /  # 设置为根路径，与之前的部署方式一致
+
+
+spring:
+  
+  # 主配置
+  main:
+    allow-bean-definition-overriding: false  # 禁用Bean覆盖，避免冲突
+  
+  # Jackson JSON配置
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: NON_NULL
+  
+  # 静态资源配置 - WAR部署时由外部Tomcat处理
+  
+  # 编码配置
+  http:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+# 日志配置
+logging:
+  level:
+    com.example: DEBUG
+    org.springframework: INFO
+    root: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# 管理端点配置（微服务监控）
+management:
+  server:
+    port: 8080  # 确保在WAR部署模式下端口配置正确
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env,zookeeper
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+  health:
+    zookeeper:
+      enabled: true
+
+# ============================================================================
+# 配置文件规范说明：
+# 1. spring.application.name 在 bootstrap.yml 中定义（全局唯一）
+# 2. 服务注册相关配置在 WEB-INF/conf/registry.yml 中定义
+# 3. 数据库配置在 WEB-INF/conf/database.yml 中定义
+# 4. 缓存配置在 WEB-INF/conf/cache.yml 中定义
+# 5. 其他业务配置根据需要在 WEB-INF/conf/ 目录下添加对应 .yml 文件
+# ============================================================================

@@ -1,0 +1,17 @@
+# Spring Cloud Bootstrap 配置文件
+# 在应用程序上下文启动之前加载
+# 注意：服务注册配置已移至 WEB-INF/conf/registry.yml
+
+spring:
+  application:
+    name: user-management-service  # 应用名称 - 全局唯一定义点，其他配置文件引用此值
+
+# 日志配置
+logging:
+  level:
+    org.apache.zookeeper: INFO
+    org.springframework.cloud.zookeeper: DEBUG
+    org.springframework.cloud.client.discovery: DEBUG
+    org.apache.curator: DEBUG
+    com.example: DEBUG
+    root: INFO

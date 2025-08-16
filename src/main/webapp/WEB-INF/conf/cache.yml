@@ -1,0 +1,45 @@
+# ============================================================================
+# 缓存配置文件  
+# ============================================================================
+
+spring:
+  # Redis 缓存配置
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    timeout: ${REDIS_TIMEOUT:2000ms}
+    database: ${REDIS_DB:0}
+    
+    # 连接池配置
+    lettuce:
+      pool:
+        max-active: ${REDIS_POOL_MAX_ACTIVE:8}
+        max-wait: ${REDIS_POOL_MAX_WAIT:-1ms}
+        max-idle: ${REDIS_POOL_MAX_IDLE:8}
+        min-idle: ${REDIS_POOL_MIN_IDLE:0}
+  
+  # 缓存配置
+  cache:
+    type: ${CACHE_TYPE:simple}  # simple, redis, caffeine
+    cache-names:
+      - userCache
+      - configCache
+    
+    # Caffeine 缓存配置
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=10m
+
+# 自定义缓存配置
+cache:
+  enabled: ${CACHE_ENABLED:true}
+  default-ttl: ${CACHE_DEFAULT_TTL:3600}  # 默认过期时间（秒）
+  
+  # 缓存配置
+  configs:
+    user:
+      ttl: 1800      # 30分钟
+      max-size: 1000
+    config:
+      ttl: 7200      # 2小时  
+      max-size: 500
